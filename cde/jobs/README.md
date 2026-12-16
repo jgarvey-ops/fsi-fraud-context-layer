@@ -11,7 +11,7 @@ Submit from a CDE project in `jgarv-cdp-env` after uploading `synthetic/out/full
 Environment variables (CDE):
 
 - `SYNTHETIC_S3_PREFIX` — e.g. `s3://bucket/synthetic/fraud/`
-- `ICEBERG_CATALOG` — `demobank`
+- `ICEBERG_CATALOG` — `iceberg`
 - `ICEBERG_SCHEMA` — `fraud`
 
 Job bodies are stubs until Iceberg Spark extensions are configured for your CDP version.

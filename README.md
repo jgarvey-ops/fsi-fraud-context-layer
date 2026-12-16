@@ -1,6 +1,6 @@
 # FSI Fraud Context Layer
 
-Governed **context layer** for financial-crime investigation agents on **Cloudera Public Cloud (AWS)**. Synthetic historic customer data plus **CDE micro-batch** simulated streaming, queried via **Trino** (`demobank.fraud.silver_*`), exposed through a **Context Service** and **single open-weight agent** on **Cloudera AI**.
+Governed **context layer** for financial-crime investigation agents on **Cloudera Public Cloud (AWS)**. Synthetic historic customer data plus **CDE micro-batch** simulated streaming, queried via **Trino** (`iceberg.fraud.silver_*`), exposed through a **Context Service** and **single open-weight agent** on **Cloudera AI**.
 
 This repository is **separate** from model-governance demo apps.
 
@@ -39,4 +39,4 @@ demo-ui/                 # Streamlit demo shell (toggle + chat)
 - **Name:** `jgarv-cdp-env`
 - **Region:** `us-east-2`
 - **Stream cadence:** 5 minutes (CDE micro-batch)
-- **Naming:** `demobank.fraud.silver_*` Iceberg tables via Trino catalog `demobank`, schema `fraud`
+- **Naming:** `iceberg.fraud.silver_*` via Trino catalog `iceberg`, schema `fraud`

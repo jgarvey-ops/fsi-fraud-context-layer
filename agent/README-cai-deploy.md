@@ -31,10 +31,11 @@ For a **persistent** demo URL, deploy **Applications** (project → **Applicatio
 
    | Variable | Example |
    |----------|---------|
-   | `TRINO_HOST` | Trino coordinator |
+   | `TRINO_HOST` | Trino coordinator hostname |
    | `TRINO_PORT` | `443` |
-   | `TRINO_USER` / `TRINO_PASSWORD` | workspace or service user |
-   | `TRINO_CATALOG` | `demobank` |
+   | `TRINO_HTTP_SCHEME` | `https` |
+   | `TRINO_USER` / `TRINO_PASSWORD` | User that can `SELECT` `iceberg.fraud.*` and `INSERT` into `context_agent_audit` |
+   | `TRINO_CATALOG` | `iceberg` |
    | `TRINO_SCHEMA` | `fraud` |
    | `STREAM_INJECTION_DEFAULT` | `false` |
 

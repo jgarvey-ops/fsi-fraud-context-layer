@@ -21,3 +21,6 @@ paths:
   /v1/audit/turn:
     post:
       summary: Record agent turn for audit
+  /v1/audit:
+    get:
+      summary: Recent agent audit rows (Trino when TRINO_HOST is set)

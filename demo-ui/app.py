@@ -140,6 +140,23 @@ def main() -> None:
         else:
             st.json(data)
 
+    catalog = health.get("trino_catalog", "iceberg")
+    schema = health.get("trino_schema", "fraud")
+    st.subheader("Audit")
+    st.code(
+        "SELECT session_id, turn, tool, params_hash, response_hash, event_time\n"
+        f"FROM {catalog}.{schema}.context_agent_audit\n"
+        "ORDER BY event_time DESC\n"
+        "LIMIT 20;",
+        language="sql",
+    )
+    if st.button("Show audit rows"):
+        data, err = fetch_json("GET", f"{base}/v1/audit", timeout=20.0)
+        if err:
+            st.error(err)
+        else:
+            st.json(data)
+
 
 if __name__ == "__main__":
     main()

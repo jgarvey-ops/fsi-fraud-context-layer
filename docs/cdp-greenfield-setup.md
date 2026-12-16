@@ -8,8 +8,8 @@ Greenfield **Cloudera Public Cloud** environment for the fraud context layer. No
 |-----------|--------|
 | CDP environment name | `jgarv-cdp-env` |
 | AWS region | `us-east-2` |
-| Trino catalog / schema | `demobank` / `fraud` |
-| Iceberg table pattern | `demobank.fraud.silver_*`, `gold_*`, `bronze_*`, `context_*` |
+| Trino catalog / schema | `iceberg` / `fraud` |
+| Iceberg table pattern | `iceberg.fraud.silver_*`, `gold_*`, `bronze_*`, `context_*` |
 | Stream job cadence | 5 minutes (CDE schedule) |
 
 ## Prerequisites
@@ -71,13 +71,13 @@ Steps vary slightly by CDP version; general pattern:
 
 1. In Cloudera Management Console, enable **Trino** (or Trino-capable **Data Warehouse** service — use the Trino endpoint documented for your release).
 2. Attach Trino to the **same** environment `jgarv-cdp-env` and Data Lake metastore.
-3. Create catalog **`demobank`** (or map default catalog to Iceberg warehouse) and schema **`fraud`**.
+3. Use catalog **`iceberg`** and schema **`fraud`**.
 4. Smoke test from console or CLI:
 
 ```sql
 SELECT 1 AS ok;
 -- after load_historic:
-SELECT COUNT(*) FROM demobank.fraud.silver_customers;
+SELECT COUNT(*) FROM iceberg.fraud.silver_customers;
 ```
 
 Record JDBC/HTTPS Trino coordinator URL, user, and password in CAI workspace secrets for Context Service.
@@ -112,7 +112,7 @@ Generate CDP **access key** in console for optional Atlas/control-plane calls. S
 
 ## Smoke test checklist
 
-- [ ] Trino queries `demobank.fraud.gold_cases` for `CASE-001`..`003`
+- [ ] Trino queries `iceberg.fraud.gold_cases` for `CASE-001`..`003`
 - [ ] After 2 micro-batch cycles, `silver_stream_events` row count increases
 - [ ] Context Service `/v1/stream/recent` returns new events
 - [ ] Ranger mask hides configured sensitive column in Trino

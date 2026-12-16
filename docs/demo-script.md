@@ -14,7 +14,7 @@
 
 1. Open case **`CASE-001`** (retail CNP velocity).
 2. Ask the agent: *“Summarize this case and the customer’s 90-day payment pattern.”*
-3. Show **citations**: `demobank.fraud.silver_transactions`, `silver_fraud_alerts`.
+3. Show **citations**: `iceberg.fraud.silver_transactions`, `silver_fraud_alerts`.
 4. Point to **masked** fields (no full PAN/SSN).
 
 ## Act 2 — Entity graph (mixed FSI)
@@ -32,8 +32,18 @@
 
 ## Act 4 — Audit
 
-1. Show `context_agent_audit` (via Trino or admin export).
-2. Closing line: *“Historic and streaming context share one governed lakehouse; the agent never holds lake credentials.”*
+1. Ask the agent one more question (any case). The agent calls `POST /v1/audit/turn`, and the Context Service inserts a row into Trino.
+2. In the Trino editor, run:
+
+```sql
+SELECT session_id, turn, tool, params_hash, response_hash, event_time
+FROM iceberg.fraud.context_agent_audit
+ORDER BY event_time DESC
+LIMIT 20;
+```
+
+3. Point at `tool` (which Context Service call ran) and the two hashes (request and response). The agent never queried Trino itself.
+4. Closing line: *“Historic and streaming context share one governed lakehouse; the agent never holds lake credentials.”*
 
 ## Fallback (no Trino)
 
