@@ -56,8 +56,16 @@ The entry script binds **uvicorn** to **`127.0.0.1:$CDSW_APP_PORT`** (assigned b
    | Variable | Value |
    |----------|--------|
    | `CONTEXT_SERVICE_URL` | `https://fraud-context-api.<workbench-domain>` — copy from **API** Application page (no `/health`, no trailing `/`) |
+   | `CONTEXT_SERVICE_API_KEY` | Cloudera AI **API key** with Audience **Application** ([API v2 auth](https://docs.cloudera.com/machine-learning/cloud/api/topics/ml-api-v2.html)) |
 
-**UI cannot call `localhost:8080`** when the API is a **different** Application (separate container). If `/health` works in your browser but Streamlit shows HTML in the error preview, the workbench is returning a login page to server-side `httpx` — open the API URL while logged in or ask your admin about application access from peer apps.
+**UI cannot call `localhost:8080`** when the API is a **different** Application (separate container).
+
+**HTML login page from `/health`:** Browser access uses your SSO session; **server-side `httpx` does not**. Create an API key (Workbench → **User Settings** → **API Keys** → Create → Audience **Application**), store it as `CONTEXT_SERVICE_API_KEY` on the Streamlit Application (use a secret / project env, not git). Verify:
+
+```bash
+curl -s -H "authorization: Bearer $CONTEXT_SERVICE_API_KEY" \
+  "https://fraud-context-api.<workbench-domain>/health"
+```
 
 4. Prefer **read-only** port semantics for stakeholders: script uses `CDSW_READONLY_PORT` when set.
 

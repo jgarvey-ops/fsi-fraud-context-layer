@@ -16,11 +16,27 @@ def in_cai_application() -> bool:
     return bool(os.environ.get("CDSW_APP_PORT") or os.environ.get("CDSW_READONLY_PORT"))
 
 
+def api_key() -> str | None:
+    for name in ("CONTEXT_SERVICE_API_KEY", "CDSW_API_KEY", "CAI_API_KEY"):
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            return value
+    return None
+
+
+def auth_headers() -> dict[str, str]:
+    key = api_key()
+    if not key:
+        return {}
+    return {"Authorization": f"Bearer {key}"}
+
+
 def fetch_json(method: str, url: str, **kwargs) -> tuple[dict | list | None, str | None]:
     """Return (parsed_json, error_message)."""
+    headers = {**auth_headers(), **kwargs.pop("headers", {})}
     try:
         with httpx.Client(timeout=kwargs.pop("timeout", 10.0), follow_redirects=True) as client:
-            resp = client.request(method, url, **kwargs)
+            resp = client.request(method, url, headers=headers or None, **kwargs)
     except httpx.HTTPError as exc:
         return None, f"HTTP error: {exc}"
 
@@ -35,10 +51,16 @@ def fetch_json(method: str, url: str, **kwargs) -> tuple[dict | list | None, str
 
     if "json" not in content_type and text[0] not in "{[":
         preview = text[:300]
+        auth_hint = ""
+        if "text/html" in content_type and not api_key():
+            auth_hint = (
+                "\n\nThis looks like the **Cloudera AI login page**. Server-side calls between "
+                "Applications need an API key: User Settings → API Keys → Create → Audience **Application**, "
+                "then set **CONTEXT_SERVICE_API_KEY** on this Streamlit Application."
+            )
         return None, (
             f"Expected JSON from {url} but got content-type {content_type!r}.\n"
-            f"Often this is an HTML login or error page — check CONTEXT_SERVICE_URL.\n"
-            f"Body preview:\n{preview}"
+            f"Body preview:\n{preview}{auth_hint}"
         )
 
     try:
@@ -67,6 +89,12 @@ def main() -> None:
             "Application, use its public HTTPS URL instead."
         )
 
+    if in_cai_application() and not api_key():
+        st.warning(
+            "Set **CONTEXT_SERVICE_API_KEY** (Cloudera AI API key with **Application** audience) "
+            "so this UI can call the API Application without a browser session."
+        )
+
     health, err = fetch_json("GET", f"{base}/health", timeout=5.0)
     if err:
         st.error(err)
@@ -74,8 +102,9 @@ def main() -> None:
             f"**Checklist:**\n"
             f"1. API Application status is **Running** — open `{base}/health` in your browser.\n"
             f"2. `CONTEXT_SERVICE_URL` matches that base URL (no `/health` suffix, no trailing slash).\n"
-            f"3. If browser shows JSON but this UI does not, the workbench may require auth on "
-            f"server-side calls — ask your admin or open the API URL in a tab while logged in."
+            f"3. If you see HTML / login in the preview, create an API key (Audience: **Application**) "
+            f"and set `CONTEXT_SERVICE_API_KEY` on this Application.\n"
+            f"4. Test: `curl -H \"authorization: Bearer <key>\" {base}/health`"
         )
         return
 
