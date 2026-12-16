@@ -55,7 +55,9 @@ The entry script binds **uvicorn** to **`127.0.0.1:$CDSW_APP_PORT`** (assigned b
 
    | Variable | Value |
    |----------|--------|
-   | `CONTEXT_SERVICE_URL` | `https://fraud-context-api.<workbench-domain>` (public app URL of API app) |
+   | `CONTEXT_SERVICE_URL` | `https://fraud-context-api.<workbench-domain>` — copy from **API** Application page (no `/health`, no trailing `/`) |
+
+**UI cannot call `localhost:8080`** when the API is a **different** Application (separate container). If `/health` works in your browser but Streamlit shows HTML in the error preview, the workbench is returning a login page to server-side `httpx` — open the API URL while logged in or ask your admin about application access from peer apps.
 
 4. Prefer **read-only** port semantics for stakeholders: script uses `CDSW_READONLY_PORT` when set.
 

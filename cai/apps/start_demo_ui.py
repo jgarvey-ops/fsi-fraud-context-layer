@@ -29,6 +29,12 @@ def main() -> None:
 
     ensure_pip_install(["-r", str(ROOT / "demo-ui" / "requirements.txt")])
     os.chdir(ROOT)
+    if not (os.environ.get("CONTEXT_SERVICE_URL") or "").strip():
+        print(
+            "WARNING: CONTEXT_SERVICE_URL is not set; demo UI will default to localhost and "
+            "will not reach a separate API Application.",
+            file=sys.stderr,
+        )
     subprocess.run(
         [
             sys.executable,
