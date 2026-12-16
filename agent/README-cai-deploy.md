@@ -73,8 +73,23 @@ curl -s -H "authorization: Bearer $CONTEXT_SERVICE_API_KEY" \
 
 ## Agent
 
-1. Configure tools from `agent/tools.json` with **`context_service_base_url`** = the **Application** URL of the API (not `localhost`).
-2. Open-weight model on CPU/small GPU in the same or another project.
+**Script:** `agent/start_agent.py` (this is the file the Application **Script** field must point at).
+
+1. Same project → **Applications** → **New Application**.
+2. **Name:** `fraud-agent`. **Subdomain:** `fraud-agent`. **Script:** `agent/start_agent.py`.
+3. Runtime: Python 3.11, CPU profile (~8 GB RAM if you load a 3B GGUF).
+4. Environment:
+
+   | Variable | Value |
+   |----------|--------|
+   | `CONTEXT_SERVICE_URL` | API Application URL, no trailing slash |
+   | `CONTEXT_SERVICE_API_KEY` | API key, Audience **Application** |
+   | `AGENT_MODEL_PATH` | optional absolute path to a GGUF (for example Llama 3.2 3B Instruct Q4). Leave unset to use the rules router. |
+
+5. `agent/tools.json` lists the HTTP paths. The service reads those names and calls `CONTEXT_SERVICE_URL`. Do not set the base URL to `localhost` when the API is another Application.
+6. Open `https://fraud-agent.<workbench-domain>/` and ask about `CASE-002`. `/health` reports `"mode": "rules"` or `"mode": "llama"`.
+
+Install `llama-cpp-python` in the project only when `AGENT_MODEL_PATH` is set. The starter does not download the model (that exceeds the application startup timeout).
 
 ---
 

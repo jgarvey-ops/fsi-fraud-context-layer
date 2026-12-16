@@ -10,10 +10,10 @@ $(VENV)/bin/python:
 
 install: $(VENV)/bin/python
 	$(PIP) install -e "./synthetic/generator[dev]" -e "./context-service[dev]"
-	$(PIP) install -r demo-ui/requirements.txt
+	$(PIP) install -r demo-ui/requirements.txt -r agent/requirements.txt
 
 test: install
-	$(PYTHON) -m pytest synthetic/generator/tests context-service/tests -q
+	$(PYTHON) -m pytest synthetic/generator/tests context-service/tests agent/tests -q
 
 generate-fixtures: install
 	GENERATOR_SCALE=small $(PYTHON) -m fraud_synthetic generate --out synthetic/out/fixtures-run
