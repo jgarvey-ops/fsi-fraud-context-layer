@@ -1,34 +1,81 @@
 # Deploy on Cloudera AI (`jgarv-cdp-env`)
 
-## Context Service
+## Do not rely on Workbench sessions for production demos
 
-1. Create a Cloudera AI **Workbench** application from `context-service/`.
-2. Start command:
+Interactive **sessions** use **idle timeout** (default **60 minutes** via `IDLE_MAXIMUM_MINUTES`). Web UIs started inside a session (uvicorn on port 8080, etc.) **stop when the session ends**.
 
-```bash
-pip install -e ./context-service
-uvicorn context_service.main:app --host 0.0.0.0 --port 8080
-```
+For a **persistent** demo URL, deploy **Applications** (project → **Applications** → **New Application**).
 
-3. Secrets: `TRINO_HOST`, `TRINO_USER`, `TRINO_PASSWORD`, `TRINO_CATALOG=demobank`, `TRINO_SCHEMA=fraud`.
+- Applications run in a **dedicated engine** and **do not auto-timeout**; you stop them manually.
+- Docs: [Analytical Applications](https://docs.cloudera.com/machine-learning/cloud/applications/topics/ml-applications-c.html)
 
-## Demo UI (Streamlit)
+| Use | Where in CAI | Workload type |
+|-----|----------------|---------------|
+| Develop / debug | **Sessions** | Times out when idle |
+| **Context Service + Streamlit demo** | **Applications** | Persists until stopped |
+| Spark maintenance | **Jobs** | Batch; not for HTTP APIs |
+| Open-weight LLM inference | **Models** / serving | Model endpoint, not FastAPI app |
 
-```bash
-pip install -r demo-ui/requirements.txt
-streamlit run demo-ui/app.py
-```
+---
 
-Set `CONTEXT_SERVICE_URL` to the Workbench app URL.
+## Context Service (Application)
+
+1. Open your **project** (git clone `fsi-fraud-context-layer` into the project).
+2. **Applications** → **New Application**
+3. Settings:
+   - **Name:** `fraud-context-api`
+   - **Subdomain:** e.g. `fraud-context-api` → stable URL `https://fraud-context-api.<workbench-domain>`
+   - **Script:** `cai/apps/start_context_service.py`
+   - **Runtime / resources:** Python 3.11+, CPU profile (small is enough for API)
+4. **Environment variables** (application-level; override project):
+
+   | Variable | Example |
+   |----------|---------|
+   | `TRINO_HOST` | Trino coordinator |
+   | `TRINO_PORT` | `443` |
+   | `TRINO_USER` / `TRINO_PASSWORD` | workspace or service user |
+   | `TRINO_CATALOG` | `demobank` |
+   | `TRINO_SCHEMA` | `fraud` |
+   | `STREAM_INJECTION_DEFAULT` | `false` |
+
+5. **Create Application** → wait for status **Running** → open the application URL.
+6. Smoke: `GET /health`, `GET /v1/cases/CASE-002`
+
+The entry script binds **uvicorn** to **`127.0.0.1:$CDSW_APP_PORT`** (assigned by CAI). Do **not** hard-code port 8080 in the Application script field.
+
+**IPython / JupyterLab runtimes:** Application scripts run without `__file__`; entrypoints use `cml_bootstrap.find_project_root()`. Optional env: `FRAUD_CONTEXT_ROOT=/home/cdsw`. To verify wiring only, use script `cai/apps/entry_smoke.py`.
+
+---
+
+## Demo UI (second Application)
+
+1. **New Application** → `fraud-context-ui`, subdomain `fraud-context-ui`
+2. **Script:** `cai/apps/start_demo_ui.py`
+3. **Environment:**
+
+   | Variable | Value |
+   |----------|--------|
+   | `CONTEXT_SERVICE_URL` | `https://fraud-context-api.<workbench-domain>` (public app URL of API app) |
+
+4. Prefer **read-only** port semantics for stakeholders: script uses `CDSW_READONLY_PORT` when set.
+
+---
 
 ## Agent
 
-1. Import `agent/tools.json` definitions into your CAI tool-calling project.
-2. Point base URL to Context Service.
-3. Use an open-weight instruct model (3B class) on CPU for demos.
+1. Configure tools from `agent/tools.json` with **`context_service_base_url`** = the **Application** URL of the API (not `localhost`).
+2. Open-weight model on CPU/small GPU in the same or another project.
+
+---
+
+## Optional: extend session timeout (development only)
+
+Project or site env `IDLE_MAXIMUM_MINUTES` (max 35000) — see [engine environment variables](https://docs.cloudera.com/machine-learning/cloud/engines/topics/ml-engine-environment-variables.html). This still does not replace **Applications** for shared demos.
+
+---
 
 ## Stream injection
 
 - API: `POST /v1/admin/stream/injection` with `{"enabled": true}`
-- UI: Streamlit toggle (same API)
-- CDE: sync `control/stream_injection.json` to S3 when implementing live micro-batch (Phase 2 task)
+- UI: Streamlit toggle
+- CDE: `control/stream_injection.json` on S3 when micro-batch honors injection

@@ -10,16 +10,24 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+for _apps in (Path.cwd() / "cai" / "apps", Path("/home/cdsw") / "cai" / "apps"):
+    if (_apps / "cml_bootstrap.py").is_file():
+        sys.path.insert(0, str(_apps.resolve()))
+        break
+
+from cml_bootstrap import application_ports, ensure_pip_install, find_project_root, should_run_application_entry
+
+ROOT = find_project_root()
 
 
 def main() -> None:
-    port = os.environ.get("CDSW_READONLY_PORT") or os.environ.get("CDSW_APP_PORT")
+    app_port, ro_port = application_ports()
+    port = ro_port or app_port
     if not port:
         print("CDSW_READONLY_PORT or CDSW_APP_PORT must be set (CAI Application)", file=sys.stderr)
         sys.exit(1)
 
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "demo-ui" / "requirements.txt")])
+    ensure_pip_install(["-r", str(ROOT / "demo-ui" / "requirements.txt")])
     os.chdir(ROOT)
     subprocess.run(
         [
@@ -39,5 +47,5 @@ def main() -> None:
     )
 
 
-if __name__ == "__main__":
+if should_run_application_entry():
     main()
