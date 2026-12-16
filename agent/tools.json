@@ -25,5 +25,5 @@
       "path": "/v1/audit/turn"
     }
   ],
-  "context_service_base_url": "http://localhost:8080"
+  "context_service_base_url": "https://fraud-context-api.frauddemo.hack-cdp.yovj-8g7d.cloudera.site/"
 }
