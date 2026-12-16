@@ -15,7 +15,13 @@ for _apps in (Path.cwd() / "cai" / "apps", Path("/home/cdsw") / "cai" / "apps"):
         sys.path.insert(0, str(_apps.resolve()))
         break
 
-from cml_bootstrap import application_ports, ensure_pip_install, find_project_root, should_run_application_entry
+from cml_bootstrap import (
+    application_ports,
+    ensure_pip_install,
+    find_project_root,
+    serve_uvicorn_subprocess,
+    should_run_application_entry,
+)
 
 ROOT = find_project_root()
 
@@ -29,12 +35,11 @@ def main() -> None:
 
     ensure_pip_install(["-e", str(ROOT / "context-service")])
     os.chdir(ROOT)
-    sys.path.insert(0, str(ROOT / "context-service" / "src"))
-
-    import uvicorn
-    from context_service.main import app
-
-    uvicorn.run(app, host="127.0.0.1", port=int(port))
+    serve_uvicorn_subprocess(
+        app_target="context_service.main:app",
+        root=ROOT,
+        port=int(port),
+    )
 
 
 if should_run_application_entry():

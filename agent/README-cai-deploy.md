@@ -43,7 +43,7 @@ For a **persistent** demo URL, deploy **Applications** (project → **Applicatio
 
 The entry script binds **uvicorn** to **`127.0.0.1:$CDSW_APP_PORT`** (assigned by CAI). Do **not** hard-code port 8080 in the Application script field.
 
-**IPython / JupyterLab runtimes:** Application scripts run without `__file__`; entrypoints use `cml_bootstrap.find_project_root()`. Optional env: `FRAUD_CONTEXT_ROOT=/home/cdsw`. To verify wiring only, use script `cai/apps/entry_smoke.py`.
+**IPython / JupyterLab runtimes:** Application scripts run without `__file__` and with a **live event loop** — entrypoints use `cml_bootstrap.find_project_root()` and start **uvicorn in a subprocess** (not `uvicorn.run()` in-process). Optional env: `FRAUD_CONTEXT_ROOT=/home/cdsw`. To verify wiring only, use script `cai/apps/entry_smoke.py` (serves `smoke_app:app`).
 
 ---
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -11,7 +10,13 @@ for _apps in (Path.cwd() / "cai" / "apps", Path("/home/cdsw") / "cai" / "apps"):
         sys.path.insert(0, str(_apps.resolve()))
         break
 
-from cml_bootstrap import application_ports, should_run_application_entry
+from cml_bootstrap import (
+    application_ports,
+    ensure_pip_install,
+    find_project_root,
+    serve_uvicorn_subprocess,
+    should_run_application_entry,
+)
 
 
 def main() -> None:
@@ -21,20 +26,13 @@ def main() -> None:
         print("CDSW_APP_PORT or CDSW_READONLY_PORT must be set", file=sys.stderr)
         sys.exit(1)
 
-    import subprocess
-
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "fastapi", "uvicorn"])
-
-    from fastapi import FastAPI
-    import uvicorn
-
-    app = FastAPI()
-
-    @app.get("/health")
-    def health() -> dict[str, object]:
-        return {"ok": True, "port": int(port)}
-
-    uvicorn.run(app, host="127.0.0.1", port=int(port))
+    root = find_project_root()
+    ensure_pip_install(["fastapi", "uvicorn"])
+    serve_uvicorn_subprocess(
+        app_target="smoke_app:app",
+        root=root,
+        port=int(port),
+    )
 
 
 if should_run_application_entry():
