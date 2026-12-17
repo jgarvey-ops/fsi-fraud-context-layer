@@ -76,13 +76,6 @@ def health() -> dict[str, Any]:
         "trino_endpoint": _trino_endpoint(),
         "stream_injection_enabled": runtime.stream_injection_enabled,
     }
-    if settings.trino_enabled() and _trino is not None:
-        try:
-            _trino.ping()
-            body["trino_ok"] = True
-        except TrinoQueryError as exc:
-            body["trino_ok"] = False
-            body["trino_error"] = str(exc)
     return body
 
 

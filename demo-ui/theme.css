@@ -1,19 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 :root {
-  --cai-text: #120046;
-  --cai-muted: #5c5678;
+  --cai-text: #f2f3f7;
+  --cai-muted: #a7a8b8;
   --cai-primary: #5555f9;
-  --cai-primary-hover: #413cc3;
-  --cai-bg: #f6f7fb;
-  --cai-surface: #ffffff;
-  --cai-border: #e4e2f2;
-  --cai-success-bg: #e7f6f1;
-  --cai-success-text: #0b6b58;
-  --cai-warn-bg: #fff6e8;
-  --cai-warn-text: #8a4b08;
-  --cai-error-bg: #fdecef;
-  --cai-error-text: #9d2340;
+  --cai-primary-hover: #7a76ff;
+  --cai-bg: #1b1e24;
+  --cai-surface: #252830;
+  --cai-border: #3a3d48;
+  --cai-success-bg: #16352e;
+  --cai-success-text: #8ee0c8;
+  --cai-warn-bg: #3a2e18;
+  --cai-warn-text: #f3c98a;
+  --cai-error-bg: #3a1c26;
+  --cai-error-text: #ffb3c2;
 }
 
 html, body, [class*="css"] {
@@ -98,4 +98,20 @@ div[data-testid="stAlert"] p {
 h2, h3 {
   color: var(--cai-text);
   font-weight: 650;
+}
+
+div[data-testid="stAlert"] {
+  background: var(--cai-surface);
+}
+
+[data-testid="stCode"], pre, code {
+  background: #16181d !important;
+  color: var(--cai-text) !important;
+  border-radius: 8px;
+}
+
+div[data-testid="stJson"] {
+  background: var(--cai-surface);
+  border: 1px solid var(--cai-border);
+  border-radius: 8px;
 }

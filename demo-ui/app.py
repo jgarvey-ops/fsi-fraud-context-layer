@@ -110,7 +110,7 @@ def main() -> None:
             "so this UI can call the API Application without a browser session."
         )
 
-    health, err = fetch_json("GET", f"{base}/health", timeout=5.0)
+    health, err = fetch_json("GET", f"{base}/health", timeout=30.0)
     if err:
         st.error(err)
         st.markdown(
@@ -132,7 +132,7 @@ def main() -> None:
             "POST",
             f"{base}/v1/admin/stream/injection",
             json={"enabled": injection},
-            timeout=10.0,
+            timeout=30.0,
         )
         if err:
             st.error(err)
@@ -141,14 +141,14 @@ def main() -> None:
 
     case_id = st.selectbox("Case", ["CASE-001", "CASE-002", "CASE-003"])
     if st.button("Load case", type="primary"):
-        data, err = fetch_json("GET", f"{base}/v1/cases/{case_id}", timeout=15.0)
+        data, err = fetch_json("GET", f"{base}/v1/cases/{case_id}", timeout=60.0)
         if err:
             st.error(err)
         else:
             st.json(data)
 
     if st.button("Recent events", type="primary"):
-        data, err = fetch_json("GET", f"{base}/v1/stream/recent", timeout=15.0)
+        data, err = fetch_json("GET", f"{base}/v1/stream/recent", timeout=60.0)
         if err:
             st.error(err)
         else:
@@ -165,7 +165,7 @@ def main() -> None:
         language="sql",
     )
     if st.button("Show audit", type="primary"):
-        data, err = fetch_json("GET", f"{base}/v1/audit", timeout=20.0)
+        data, err = fetch_json("GET", f"{base}/v1/audit", timeout=60.0)
         if err:
             st.error(err)
         else:

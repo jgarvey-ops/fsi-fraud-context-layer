@@ -229,7 +229,7 @@ def connect_trino(settings: Settings):
         http_scheme=scheme,
         auth=auth,
         verify=settings.trino_verify_ssl,
-        request_timeout=20,
+        request_timeout=45,
     )
 
 
