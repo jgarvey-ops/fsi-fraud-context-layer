@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     trino_port: int = 443
     trino_user: str = ""
     trino_password: str = ""
+    trino_auth: str = "basic"
+    trino_jwt: str = ""
     trino_catalog: str = "iceberg"
     trino_schema: str = "fraud"
     trino_http_scheme: str = "https"

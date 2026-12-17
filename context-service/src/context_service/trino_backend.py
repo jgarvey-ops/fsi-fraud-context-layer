@@ -151,22 +151,82 @@ class TrinoBackend:
                 close()
 
 
-def connect_trino(settings: Settings):
-    if not (settings.trino_user or "").strip():
-        raise TrinoQueryError("TRINO_USER is required when TRINO_HOST is set")
-    import trino
+def parse_trino_endpoint(host: str, port: int, http_scheme: str) -> tuple[str, int, str]:
+    """Turn a hostname or a pasted Cloudera JDBC URL into host, port, and http(s).
+
+    Cloudera Data Warehouse shows URLs like
+    jdbc:trino://context-vw.example.cloudera.site:443
+    The Python client needs the hostname only and scheme https. Passing the JDBC
+    string through produces jdbc://jdbc:trino://host:443:443, which requests cannot open.
+    """
+    raw = (host or "").strip()
+    scheme = (http_scheme or "https").strip().lower()
+    if raw.lower().startswith("jdbc:"):
+        raw = raw.split(":", 1)[1]
+        scheme = "https"
+    for prefix, implied in (("https://", "https"), ("http://", "http"), ("trino://", "https")):
+        if raw.lower().startswith(prefix):
+            raw = raw[len(prefix) :]
+            scheme = implied
+            break
+    raw = raw.split("/", 1)[0].split("?", 1)[0]
+    if "@" in raw:
+        raw = raw.rsplit("@", 1)[1]
+    if raw.count(":") == 1:
+        hostname, port_text = raw.rsplit(":", 1)
+        if port_text.isdigit():
+            raw = hostname
+            port = int(port_text)
+    if scheme not in ("http", "https"):
+        scheme = "https"
+    if not raw:
+        raise TrinoQueryError("TRINO_HOST is empty after parsing the Trino URL")
+    return raw, port, scheme
+
+
+def build_auth(settings: Settings):
+    """Knox in front of a CDW Trino warehouse returns 401 for the CDP login password.
+
+    Use the workload username plus workload password (TRINO_AUTH=basic), or a Knox
+    JWT as a bearer token (TRINO_AUTH=jwt).
+    """
+    mode = (settings.trino_auth or "basic").strip().lower()
+    password = (settings.trino_password or "").strip()
+    token = (settings.trino_jwt or "").strip() or password
+    if mode == "jwt":
+        if not token:
+            raise TrinoQueryError("Set TRINO_JWT to the Knox token when TRINO_AUTH=jwt")
+        from trino.auth import JWTAuthentication
+
+        return JWTAuthentication(token)
+    if mode != "basic":
+        raise TrinoQueryError("TRINO_AUTH must be basic or jwt")
+    if not password:
+        return None
     from trino.auth import BasicAuthentication
 
-    auth = None
-    if (settings.trino_password or "").strip():
-        auth = BasicAuthentication(settings.trino_user, settings.trino_password)
+    return BasicAuthentication((settings.trino_user or "").strip(), password)
+
+
+def connect_trino(settings: Settings):
+    user = (settings.trino_user or "").strip()
+    if not user:
+        raise TrinoQueryError("TRINO_USER is required when TRINO_HOST is set")
+    import trino
+
+    host, port, scheme = parse_trino_endpoint(
+        settings.trino_host or "",
+        settings.trino_port,
+        settings.trino_http_scheme,
+    )
+    auth = build_auth(settings)
     return trino.dbapi.connect(
-        host=settings.trino_host.strip(),
-        port=settings.trino_port,
-        user=settings.trino_user,
+        host=host,
+        port=port,
+        user=user,
         catalog=settings.trino_catalog,
         schema=settings.trino_schema,
-        http_scheme=settings.trino_http_scheme,
+        http_scheme=scheme,
         auth=auth,
         verify=settings.trino_verify_ssl,
         request_timeout=20,

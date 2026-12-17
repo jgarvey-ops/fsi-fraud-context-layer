@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 import httpx
 import streamlit as st
@@ -69,10 +70,24 @@ def fetch_json(method: str, url: str, **kwargs) -> tuple[dict | list | None, str
         return None, f"Invalid JSON from {url}: {exc}\nBody preview:\n{text[:300]}"
 
 
+def apply_theme() -> None:
+    css = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+    st.markdown(
+        """
+        <p class="cai-kicker">Application</p>
+        <h1 class="cai-title">Fraud investigation</h1>
+        <p class="cai-subtitle">Review a case, recent events, and the audit table. Queries go through the Context Service.</p>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def main() -> None:
+    st.set_page_config(page_title="Fraud investigation", layout="centered")
+    apply_theme()
     base = base_url()
-    st.title("FSI Fraud Context — Demo")
-    st.caption(f"Context Service: `{base}`")
+    st.caption(f"Context Service · {base}")
 
     if in_cai_application() and base == DEFAULT_BASE.rstrip("/"):
         st.error(
@@ -108,12 +123,11 @@ def main() -> None:
         )
         return
 
-    st.success(
-        f"Mode: {health.get('mode')} | injection={health.get('stream_injection_enabled')}"
-    )
+    injection_on = "on" if health.get("stream_injection_enabled") else "off"
+    st.success(f"Running · {health.get('mode')} · Stream injection {injection_on}")
 
-    injection = st.toggle("Stream injection (scripted alerts)", value=False)
-    if st.button("Apply injection setting"):
+    injection = st.toggle("Stream injection", value=False)
+    if st.button("Apply", type="primary"):
         data, err = fetch_json(
             "POST",
             f"{base}/v1/admin/stream/injection",
@@ -126,14 +140,14 @@ def main() -> None:
             st.json(data)
 
     case_id = st.selectbox("Case", ["CASE-001", "CASE-002", "CASE-003"])
-    if st.button("Load case dossier"):
+    if st.button("Load case", type="primary"):
         data, err = fetch_json("GET", f"{base}/v1/cases/{case_id}", timeout=15.0)
         if err:
             st.error(err)
         else:
             st.json(data)
 
-    if st.button("Recent stream"):
+    if st.button("Recent events", type="primary"):
         data, err = fetch_json("GET", f"{base}/v1/stream/recent", timeout=15.0)
         if err:
             st.error(err)
@@ -150,7 +164,7 @@ def main() -> None:
         "LIMIT 20;",
         language="sql",
     )
-    if st.button("Show audit rows"):
+    if st.button("Show audit", type="primary"):
         data, err = fetch_json("GET", f"{base}/v1/audit", timeout=20.0)
         if err:
             st.error(err)

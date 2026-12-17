@@ -1,0 +1,101 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --cai-text: #120046;
+  --cai-muted: #5c5678;
+  --cai-primary: #5555f9;
+  --cai-primary-hover: #413cc3;
+  --cai-bg: #f6f7fb;
+  --cai-surface: #ffffff;
+  --cai-border: #e4e2f2;
+  --cai-success-bg: #e7f6f1;
+  --cai-success-text: #0b6b58;
+  --cai-warn-bg: #fff6e8;
+  --cai-warn-text: #8a4b08;
+  --cai-error-bg: #fdecef;
+  --cai-error-text: #9d2340;
+}
+
+html, body, [class*="css"] {
+  font-family: "Plus Jakarta Sans", "Source Sans 3", sans-serif;
+}
+
+.stApp {
+  background: var(--cai-bg);
+  color: var(--cai-text);
+}
+
+header[data-testid="stHeader"] {
+  background: var(--cai-surface);
+  border-bottom: 1px solid var(--cai-border);
+}
+
+#MainMenu, footer, [data-testid="stToolbar"] {
+  display: none;
+}
+
+.block-container {
+  padding-top: 1.5rem;
+  max-width: 980px;
+}
+
+.cai-kicker {
+  margin: 0;
+  color: var(--cai-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cai-title {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--cai-text);
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.cai-subtitle {
+  margin: 0 0 1rem;
+  color: var(--cai-muted);
+  font-size: 0.95rem;
+}
+
+div[data-testid="stCaption"] {
+  color: var(--cai-muted);
+}
+
+div[data-testid="stAlert"] {
+  border-radius: 8px;
+  border: 1px solid var(--cai-border);
+}
+
+div[data-testid="stAlert"] p {
+  color: var(--cai-text);
+}
+
+.stButton > button {
+  border-radius: 6px;
+  border: 1px solid var(--cai-primary);
+  background: var(--cai-primary);
+  color: #ffffff;
+  font-weight: 600;
+  min-height: 2.1rem;
+}
+
+.stButton > button:hover {
+  background: var(--cai-primary-hover);
+  border-color: var(--cai-primary-hover);
+  color: #ffffff;
+}
+
+.stSelectbox label, .stTextArea label, .stTextInput label {
+  color: var(--cai-text);
+  font-weight: 600;
+}
+
+h2, h3 {
+  color: var(--cai-text);
+  font-weight: 650;
+}

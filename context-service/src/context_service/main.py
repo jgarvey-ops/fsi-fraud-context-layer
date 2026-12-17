@@ -12,7 +12,7 @@ from context_service.config import settings
 from context_service.fixture_store import FixtureStore
 from context_service.sql_names import qualified_table
 from context_service.state import runtime
-from context_service.trino_backend import TrinoBackend, TrinoQueryError
+from context_service.trino_backend import TrinoBackend, TrinoQueryError, parse_trino_endpoint
 
 app = FastAPI(title="Fraud Context Service", version="0.1.0")
 
@@ -45,6 +45,20 @@ def _backend():
     return None
 
 
+def _trino_endpoint() -> str | None:
+    if not settings.trino_enabled():
+        return None
+    try:
+        host, port, scheme = parse_trino_endpoint(
+            settings.trino_host or "",
+            settings.trino_port,
+            settings.trino_http_scheme,
+        )
+    except TrinoQueryError:
+        return None
+    return f"{scheme}://{host}:{port}"
+
+
 def _trino_or_502() -> TrinoBackend:
     backend = _backend()
     if backend is None:
@@ -59,6 +73,7 @@ def health() -> dict[str, Any]:
         "mode": "trino" if settings.trino_enabled() else "fixtures",
         "trino_catalog": settings.trino_catalog,
         "trino_schema": settings.trino_schema,
+        "trino_endpoint": _trino_endpoint(),
         "stream_injection_enabled": runtime.stream_injection_enabled,
     }
     if settings.trino_enabled() and _trino is not None:

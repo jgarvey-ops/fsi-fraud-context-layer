@@ -1,5 +1,5 @@
 from context_service.config import Settings
-from context_service.trino_backend import TrinoBackend
+from context_service.trino_backend import TrinoBackend, parse_trino_endpoint
 
 
 class FakeCursor:
@@ -37,6 +37,29 @@ class FakeConn:
 
     def close(self) -> None:
         return None
+
+
+def test_jwt_auth_requires_a_token():
+    from context_service.trino_backend import TrinoQueryError, build_auth
+
+    settings = Settings(trino_auth="jwt", trino_user="demo", trino_password="", trino_jwt="")
+    try:
+        build_auth(settings)
+    except TrinoQueryError as exc:
+        assert "TRINO_JWT" in str(exc)
+    else:
+        raise AssertionError("expected TrinoQueryError")
+
+
+def test_jdbc_url_becomes_https_hostname():
+    host, port, scheme = parse_trino_endpoint(
+        "jdbc:trino://context-vw.dw-hack-cdp-env.yovj-8g7d.cloudera.site:443",
+        443,
+        "jdbc",
+    )
+    assert host == "context-vw.dw-hack-cdp-env.yovj-8g7d.cloudera.site"
+    assert port == 443
+    assert scheme == "https"
 
 
 def test_audit_sql_uses_iceberg_fraud():

@@ -298,23 +298,5 @@ def chat(body: ChatRequest) -> ChatResponse:
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
-    return """<!doctype html>
-<html><head><meta charset="utf-8"><title>Fraud agent</title></head>
-<body>
-<h1>Fraud investigation agent</h1>
-<p>Asks the Context Service. Uses a local GGUF model when <code>AGENT_MODEL_PATH</code> is set; otherwise a rules router.</p>
-<textarea id="q" rows="4" cols="80">Summarize CASE-002 and the customer’s recent activity.</textarea><br>
-<button id="go">Ask</button>
-<pre id="out"></pre>
-<script>
-document.getElementById("go").onclick = async () => {
-  const res = await fetch("/v1/chat", {
-    method: "POST",
-    headers: {"content-type": "application/json"},
-    body: JSON.stringify({message: document.getElementById("q").value})
-  });
-  document.getElementById("out").textContent = await res.text();
-};
-</script>
-</body></html>
-"""
+    page = Path(__file__).with_name("page.html")
+    return page.read_text(encoding="utf-8")

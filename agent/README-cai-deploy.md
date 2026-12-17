@@ -34,7 +34,10 @@ For a **persistent** demo URL, deploy **Applications** (project → **Applicatio
    | `TRINO_HOST` | Trino coordinator hostname |
    | `TRINO_PORT` | `443` |
    | `TRINO_HTTP_SCHEME` | `https` |
-   | `TRINO_USER` / `TRINO_PASSWORD` | User that can `SELECT` `iceberg.fraud.*` and `INSERT` into `context_agent_audit` |
+   | `TRINO_USER` | CDP **workload user name** (profile page), not the SSO login |
+   | `TRINO_PASSWORD` | CDP **workload password**. A login password returns Knox 401 |
+   | `TRINO_AUTH` | `basic` (default) or `jwt` |
+   | `TRINO_JWT` | Knox token when `TRINO_AUTH=jwt` |
    | `TRINO_CATALOG` | `iceberg` |
    | `TRINO_SCHEMA` | `fraud` |
    | `STREAM_INJECTION_DEFAULT` | `false` |
